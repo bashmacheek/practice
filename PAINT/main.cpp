@@ -1,5 +1,6 @@
 #include <cstddef>
 #include <cassert>
+#include <stdexcept>
 
 namespace kotyurgina {
   struct p_t { int x, y; };
@@ -28,7 +29,15 @@ namespace kotyurgina {
     p_t begin() const override;
     p_t next(p_t) const override;
   private:
-    p_t a;
+    p_t a_;
+  };
+  struct Section: IDraw {
+    Section(p_t a, p_t b);
+    p_t begin() const override;
+    p_t next(p_t curr) const override;
+  private:
+    p_t a_;
+    p_t b_;
   };
   void points(const IDraw& shp, p_t** pts, size_t& sz);
 }
@@ -67,6 +76,43 @@ void kotyurgina::points(const IDraw& shp, p_t** pts, size_t& sz)
   *pts = res;
 }
 
+kotyurgina::Pt::Pt(p_t t):
+  a_{t}
+{}
+kotyurgina::p_t kotyurgina::Pt::begin() const
+{
+  return a_;
+}
+kotyurgina::p_t kotyurgina::Pt::next(p_t) const
+{
+  return a_;
+}
+
+kotyurgina::Section::Section(p_t a, p_t b):
+  a_{a},
+  b_{b}
+{
+  if ((a.x != b.x && a.y != b.y) || a.x > b.x || a.y > b.y) {
+    throw std::invalid_argument("Invalid segment");
+  }
+}
+kotyurgina::p_t kotyurgina::Section::begin() const
+{
+  return a_;
+}
+kotyurgina::p_t kotyurgina::Section::next(p_t curr) const
+{
+  if (curr == b_) {
+    return a_;
+  }
+  if (a_.y == b_.y) {
+    ++curr.x;
+  } else {
+    ++curr.y;
+  }
+  return curr;
+}
+
 int main() {
   using namespace kotyurgina;
   IDraw* shp = new Pt(p_t{1, 2});
@@ -82,16 +128,28 @@ int main() {
   assert((dots[0][0] == p_t{1, 2}) && "bad point inside");
   delete [] dots[0];
   delete shp;
-}
 
-kotyurgina::Pt::Pt(p_t t):
-  a{t}
-{}
-kotyurgina::p_t kotyurgina::Pt::begin() const
-{
-  return a;
-}
-kotyurgina::p_t kotyurgina::Pt::next(p_t) const
-{
-  return a;
+  const Section hor(p_t{1, 2}, p_t{5, 2});
+  p_t* hor_dots = nullptr;
+  size_t hor_sz = 0;
+  points(hor, &hor_dots, hor_sz);
+  assert(hor_sz == 5);
+  assert((hor_dots[0] == p_t{1, 2}));
+  assert((hor_dots[1] == p_t{2, 2}));
+  assert((hor_dots[2] == p_t{3, 2}));
+  assert((hor_dots[3] == p_t{4, 2}));
+  assert((hor_dots[4] == p_t{5, 2}));
+  delete [] hor_dots;
+
+  const Section vert(p_t{2, 1}, p_t{2, 5});
+  p_t* vert_dots = nullptr;
+  size_t vert_sz = 0;
+  points(vert, &vert_dots, vert_sz);
+  assert(vert_sz == 5);
+  assert((vert_dots[0] == p_t{2, 1}));
+  assert((vert_dots[1] == p_t{2, 2}));
+  assert((vert_dots[2] == p_t{2, 3}));
+  assert((vert_dots[3] == p_t{2, 4}));
+  assert((vert_dots[4] == p_t{2, 5}));
+  delete [] vert_dots;
 }
