@@ -5,4 +5,5 @@
 #include "idraw.hpp"
 #include "idraw_pt.hpp"
 #include "idraw_section.hpp"
+#include "idraw_render.hpp"
 #endif

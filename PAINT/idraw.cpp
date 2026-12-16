@@ -1,5 +1,10 @@
 #include "idraw.hpp"
 
+char kotyurgina::IDraw::glyph() const
+{
+  return '*';
+}
+
 namespace {
   template< class T >
   T* extend(const T* a, size_t size, size_t extra)

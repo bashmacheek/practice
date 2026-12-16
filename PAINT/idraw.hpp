@@ -7,6 +7,7 @@ namespace kotyurgina {
   struct IDraw {
     virtual p_t begin() const = 0;
     virtual p_t next(p_t curr) const = 0;
+    virtual char glyph() const;
     virtual ~IDraw() = default;
   };
   void clear(IDraw** shps, size_t size);
