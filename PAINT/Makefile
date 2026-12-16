@@ -1,12 +1,25 @@
-CXXFLAGS += -Wall -Wextra -std=c++14
+CXXFLAGS += -Wall -Wextra -Wpedantic -std=c++14
+SRCS := $(wildcard *.cpp)
+OBJS := $(SRCS:.cpp=.o)
+DEPS := $(OBJS:.o=.d)
+
+.PHONY: all run clean example
+all: paint
+
+paint: $(OBJS)
+	$(CXX) $(LDFLAGS) $^ $(LDLIBS) -o $@
+
+%.o: %.cpp
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) -MMD -MP -c $< -o $@
 
 run: paint
 	@./paint
 
-OBJS := main.o
+example:
+	@echo $(SRCS)
+	@echo $(OBJS)
 
 clean:
-	@$(RM) -rf paint $(OBJS)
+	$(RM) paint $(OBJS) $(DEPS)
 
-paint: $(OBJS)
-	$(CXX) $^ -o $@
+-include $(DEPS)
