@@ -3,4 +3,6 @@
 #include "pod_point.hpp"
 #include "pod_frame.hpp"
 #include "idraw.hpp"
+#include "idraw_pt.hpp"
+#include "idraw_section.hpp"
 #endif

@@ -1,61 +1,6 @@
 #include "paint.hpp"
+#include <exception>
 #include <iostream>
-#include <stdexcept>
-
-namespace kotyurgina {
-  struct Pt: IDraw {
-    explicit Pt(p_t t);
-    p_t begin() const override;
-    p_t next(p_t) const override;
-  private:
-    p_t a_;
-  };
-  struct Section: IDraw {
-    Section(p_t a, p_t b);
-    p_t begin() const override;
-    p_t next(p_t curr) const override;
-  private:
-    p_t a_;
-    p_t b_;
-  };
-}
-
-kotyurgina::Pt::Pt(p_t t):
-  a_{t}
-{}
-kotyurgina::p_t kotyurgina::Pt::begin() const
-{
-  return a_;
-}
-kotyurgina::p_t kotyurgina::Pt::next(p_t) const
-{
-  return a_;
-}
-
-kotyurgina::Section::Section(p_t a, p_t b):
-  a_{a},
-  b_{b}
-{
-  if ((a.x != b.x && a.y != b.y) || a.x > b.x || a.y > b.y) {
-    throw std::invalid_argument("Invalid segment");
-  }
-}
-kotyurgina::p_t kotyurgina::Section::begin() const
-{
-  return a_;
-}
-kotyurgina::p_t kotyurgina::Section::next(p_t curr) const
-{
-  if (curr == b_) {
-    return a_;
-  }
-  if (a_.y == b_.y) {
-    ++curr.x;
-  } else {
-    ++curr.y;
-  }
-  return curr;
-}
 
 int main()
 {
